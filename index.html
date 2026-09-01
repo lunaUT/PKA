@@ -226,17 +226,17 @@
             { stage: "2-1", subTasks: ["走 2000 步"], m: 0 },
             { stage: "2-2", subTasks: ["種 1000 朵花"], m: 2 },
             { stage: "2-3", subTasks: ["培育 3 隻皮克敏"], m: 3 },
-            { stage: "2-4", subTasks: ["種 500 朵美人蕉"], m: 4 },
+            { stage: "2-4", subTasks: ["種 500 朵洋桔梗"], m: 4 },
 
             { stage: "3-1", subTasks: ["走 2000 步", "完成 2 個探險"], m: 0 },
-            { stage: "3-2", subTasks: ["種 1500 朵白色扶桑花"], m: 3 },
-            { stage: "3-3", subTasks: ["種 1500 朵黃色扶桑花"], m: 4 },
-            { stage: "3-4", subTasks: ["種 1500 朵紅色扶桑花", "種 2000 朵黃色美人蕉"], m: 5 },
+            { stage: "3-2", subTasks: ["種 1500 朵白色雞冠花"], m: 3 },
+            { stage: "3-3", subTasks: ["種 1500 朵紅色雞冠花"], m: 4 },
+            { stage: "3-4", subTasks: ["種 1500 朵黃色雞冠花", "種 2000 朵紅色洋桔梗"], m: 5 },
 
             { stage: "4-1", subTasks: ["完成 3 個探險"], m: 3 },
-            { stage: "4-2", subTasks: ["種 2000 朵白色美人蕉"], m: 4 },
-            { stage: "4-3", subTasks: ["種 2000 朵黃色美人蕉", "種 1000 朵藍色扶桑花"], m: 4 },
-            { stage: "4-4", subTasks: ["種 2000 朵紅色美人蕉", "種 2500 朵扶桑花"], m: 5 }
+            { stage: "4-2", subTasks: ["種 2000 朵白色洋桔梗"], m: 4 },
+            { stage: "4-3", subTasks: ["種 2000 朵黃色洋桔梗", "種 1000 朵藍色雞冠花"], m: 4 },
+            { stage: "4-4", subTasks: ["種 2000 朵藍色洋桔梗", "種 2500 朵雞冠花"], m: 5 }
         ];
 
         function getExtraMushrooms() {
@@ -258,7 +258,7 @@
             let currentMushroomsNeeded = baseStages[0].m;
             let round = 1;
 
-            for (let day = 1; day <= 31; day++) {
+            for (let day = 1; day <= 30; day++) {
                 let extra = extraData[day] || 0;
                 let mushroomsLeft = 3 + extra;
                 let dayTasks = [];
@@ -312,7 +312,7 @@
 
                 schedule.push({
                     day: day,
-                    date: `8 月 ${day} 日`,
+                    date: `9 月 ${day} 日`,
                     tasks: dayTasks,
                     extraMushrooms: extra
                 });
@@ -337,8 +337,8 @@
                 card.className = 'day-card';
                 card.id = `day-card-${dayData.day}`;
 
-                const isToday = (currentMonth === 8 && dayData.day === currentDay);
-                const isPast = (currentMonth === 8 && dayData.day < currentDay);
+                const isToday = (currentMonth === 9 && dayData.day === currentDay);
+                const isPast = (currentMonth === 9 && dayData.day < currentDay);
 
                 if (isToday) {
                     card.classList.add('is-today');
