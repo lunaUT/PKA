@@ -226,17 +226,17 @@
             { stage: "2-1", subTasks: ["走 2000 步"], m: 0 },
             { stage: "2-2", subTasks: ["種 1000 朵花"], m: 2 },
             { stage: "2-3", subTasks: ["培育 3 隻皮克敏"], m: 3 },
-            { stage: "2-4", subTasks: ["種 500 朵洋桔梗"], m: 4 },
+            { stage: "2-4", subTasks: ["種 500 朵薊花"], m: 4 },
 
             { stage: "3-1", subTasks: ["走 2000 步", "完成 2 個探險"], m: 0 },
-            { stage: "3-2", subTasks: ["種 1500 朵白色雞冠花"], m: 3 },
-            { stage: "3-3", subTasks: ["種 1500 朵紅色雞冠花"], m: 4 },
-            { stage: "3-4", subTasks: ["種 1500 朵黃色雞冠花", "種 2000 朵紅色洋桔梗"], m: 5 },
+            { stage: "3-2", subTasks: ["種 1500 朵白色萬壽菊"], m: 3 },
+            { stage: "3-3", subTasks: ["種 1500 朵紅色萬壽菊"], m: 4 },
+            { stage: "3-4", subTasks: ["種 1500 朵黃色萬壽菊", "種 2000 朵紅色薊花"], m: 5 },
 
             { stage: "4-1", subTasks: ["完成 3 個探險"], m: 3 },
-            { stage: "4-2", subTasks: ["種 2000 朵白色洋桔梗"], m: 4 },
-            { stage: "4-3", subTasks: ["種 2000 朵黃色洋桔梗", "種 1000 朵藍色雞冠花"], m: 4 },
-            { stage: "4-4", subTasks: ["種 2000 朵藍色洋桔梗", "種 2500 朵雞冠花"], m: 5 }
+            { stage: "4-2", subTasks: ["種 2000 朵白色薊花"], m: 4 },
+            { stage: "4-3", subTasks: ["種 2000 朵黃色薊花", "種 1000 朵紅色萬壽菊"], m: 4 },
+            { stage: "4-4", subTasks: ["種 2000 朵藍色薊花", "種 2500 朵萬壽菊"], m: 5 }
         ];
 
         function getExtraMushrooms() {
@@ -258,7 +258,7 @@
             let currentMushroomsNeeded = baseStages[0].m;
             let round = 1;
 
-            for (let day = 1; day <= 30; day++) {
+            for (let day = 1; day <= 31; day++) {
                 let extra = extraData[day] || 0;
                 let mushroomsLeft = 3 + extra;
                 let dayTasks = [];
@@ -312,7 +312,7 @@
 
                 schedule.push({
                     day: day,
-                    date: `9 月 ${day} 日`,
+                    date: `10 月 ${day} 日`,
                     tasks: dayTasks,
                     extraMushrooms: extra
                 });
