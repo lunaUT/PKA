@@ -1,489 +1,739 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>皮克敏活動任務完整排程器</title>
-    <style>
-        :root {
-            --primary: #4a7c59;
-            --accent: #ff6b6b;
-            --bg: #f7f9f6;
-            --card: #ffffff;
-            --mushroom: #e07a5f;
-            --danger: #d9534f;
-            --today-border: #2e7d32;
-            --today-bg: #f1f8e9;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>皮克敏活動任務完整排程器</title>
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: #333;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 16px;
-        }
+<style>
+:root {
+    --primary: #4a7c59;
+    --accent: #ff6b6b;
+    --bg: #f7f9f6;
+    --card: #ffffff;
+    --danger: #d9534f;
+    --today-border: #2e7d32;
+    --today-bg: #f1f8e9;
+}
 
-        h1 { text-align: center; color: var(--primary); margin-bottom: 4px; }
-        .subtitle { text-align: center; font-size: 0.9rem; color: #666; margin-bottom: 16px; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+}
 
-        .action-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
+h1 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
 
-        .today-jump-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
+.subtitle {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 16px;
+}
 
-        .reset-all-btn {
-            background-color: #ffffff;
-            color: var(--danger);
-            border: 1px solid var(--danger);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 8px;
+}
 
-        .reset-all-btn:hover {
-            background-color: var(--danger);
-            color: #ffffff;
-        }
+.today-jump-btn,
+.reset-all-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        .day-card {
-            background-color: var(--card);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            border-left: 6px solid var(--primary);
-            transition: all 0.3s ease;
-        }
+.today-jump-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+}
 
-        /* 過去日期的刷淡樣式 */
-        .day-card.past-day {
-            opacity: 0.55;
-            filter: grayscale(20%);
-            border-left-color: #a0a0a0;
-        }
+.reset-all-btn {
+    background: white;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    transition: all 0.2s ease;
+}
 
-        .day-card.past-day:hover {
-            opacity: 0.95;
-            filter: grayscale(0%);
-        }
+.reset-all-btn:hover {
+    background: var(--danger);
+    color: white;
+}
 
-        /* 今天卡片的高亮樣式 */
-        .day-card.is-today {
-            opacity: 1;
-            filter: none;
-            background-color: var(--today-bg);
-            border-left: 8px solid var(--today-border);
-            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
-        }
+.day-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 6px solid var(--primary);
+    transition: all 0.3s ease;
+}
 
-        .day-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #eee;
-        }
+/* 過去日期自動刷淡 */
+.day-card.past-day {
+    opacity: 0.55;
+    filter: grayscale(20%);
+    border-left-color: #a0a0a0;
+}
 
-        .day-title { font-size: 1.1rem; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-        
-        .today-badge {
-            background-color: #2e7d32;
-            color: white;
-            font-size: 0.75rem;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-weight: normal;
-        }
+.day-card.past-day:hover {
+    opacity: 0.95;
+    filter: grayscale(0%);
+}
 
-        .status-badge {
-            font-size: 0.8rem;
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
-        .status-badge.done-all { background: #e8f5e9; color: #2e7d32; }
-        .status-badge.deferred { background: #fff3e0; color: #e65100; }
+/* 今天高亮 */
+.day-card.is-today {
+    opacity: 1;
+    filter: none;
+    background: var(--today-bg);
+    border-left: 8px solid var(--today-border);
+    box-shadow: 0 4px 12px rgba(46,125,50,0.2);
+}
 
-        .mushroom-control {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: #ffffff;
-            padding: 4px 8px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            border: 1px solid #ddd;
-        }
+.day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
+}
 
-        .mushroom-control input {
-            width: 40px;
-            padding: 2px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            text-align: center;
-            font-weight: bold;
-        }
+.day-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
 
-        .task-list { list-style: none; padding: 0; margin: 10px 0 0 0; }
+.today-badge {
+    background: #2e7d32;
+    color: white;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: normal;
+}
 
-        .task-group {
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px dashed #eee;
-        }
+.status-badge {
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
 
-        .task-group:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
+.status-badge.done-all {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
 
-        .stage-badge {
-            display: inline-block;
-            font-weight: bold;
-            color: #2b580c;
-            background: #e8f5e9;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            margin-bottom: 6px;
-        }
+.status-badge.deferred {
+    background: #fff3e0;
+    color: #e65100;
+}
 
-        .sub-task {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-left: 6px;
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-        }
+.mushroom-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    border: 1px solid #ddd;
+}
 
-        .sub-task input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-            cursor: pointer;
-        }
+.mushroom-control input {
+    width: 40px;
+    padding: 2px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: bold;
+}
 
-        .mushroom-icons {
-            display: inline-flex;
-            gap: 6px;
-            margin-left: 6px;
-            vertical-align: middle;
-        }
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+}
 
-        .shroom-btn {
-            cursor: pointer;
-            font-size: 1.1rem;
-            user-select: none;
-            transition: transform 0.1s, opacity 0.2s;
-        }
+.task-group {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #eee;
+}
 
-        .shroom-btn.done {
-            filter: grayscale(100%);
-            opacity: 0.25;
-        }
+.task-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
 
-        .completed { opacity: 0.4; text-decoration: line-through; }
-    </style>
+.stage-badge {
+    display: inline-block;
+    font-weight: bold;
+    color: #2b580c;
+    background: #e8f5e9;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+}
+
+.sub-task {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: 6px;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+}
+
+.sub-task input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.mushroom-icons {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.shroom-btn {
+    cursor: pointer;
+    font-size: 1.1rem;
+    user-select: none;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.shroom-btn.done {
+    filter: grayscale(100%);
+    opacity: 0.25;
+}
+
+.completed {
+    opacity: 0.4;
+    text-decoration: line-through;
+}
+</style>
 </head>
+
 <body>
 
-    <h1>🍄 皮克敏活動任務完整排程器</h1>
-    <div class="subtitle">全月任務預覽 & 自動追蹤今日進度</div>
+<h1>🍄 皮克敏活動任務完整排程器</h1>
+<div class="subtitle" id="subtitle">
+    全月任務預覽 & 自動追蹤今日進度
+</div>
 
-    <div class="action-bar">
-        <button class="today-jump-btn" onclick="scrollToToday()">📍 跳至今天</button>
-        <button class="reset-all-btn" onclick="resetAllData()">🔄 一鍵清空 / 重新開始</button>
-    </div>
+<div class="action-bar">
+    <button class="today-jump-btn" onclick="scrollToToday()">
+        📍 跳至今天
+    </button>
+    <button class="reset-all-btn" onclick="resetAllData()">
+        🔄 一鍵清空 / 重新開始
+    </button>
+</div>
 
-    <div id="calendar"></div>
+<div id="calendar"></div>
 
-    <script>
-        const baseStages = [
-            { stage: "1-1", subTasks: ["走 1000 步"], m: 0 },
-            { stage: "1-2", subTasks: ["培育 2 隻皮克敏"], m: 0 },
-            { stage: "1-3", subTasks: ["完成 2 個探險"], m: 0 },
-            { stage: "1-4", subTasks: ["種 1000 朵花"], m: 2 },
+<script>
 
-            { stage: "2-1", subTasks: ["走 2000 步"], m: 0 },
-            { stage: "2-2", subTasks: ["種 1000 朵花"], m: 2 },
-            { stage: "2-3", subTasks: ["培育 3 隻皮克敏"], m: 3 },
-            { stage: "2-4", subTasks: ["種 500 朵天竺葵"], m: 4 },
+// ==================================================
+// ⚙️ ① 日期設定：平常不需要修改
+// ==================================================
 
-            { stage: "3-1", subTasks: ["走 2000 步", "完成 2 個探險"], m: 0 },
-            { stage: "3-2", subTasks: ["種 1500 朵白色鼠尾草"], m: 3 },
-            { stage: "3-3", subTasks: ["種 1500 朵紅色鼠尾草"], m: 4 },
-            { stage: "3-4", subTasks: ["種 1500 朵黃色鼠尾草", "種 2000 朵紅色天竺葵"], m: 5 },
+// null = 自動使用電腦目前的年份及月份
+// 若要指定活動月份，例如 2027 年 3 月：
+// YEAR: 2027, MONTH: 3
 
-            { stage: "4-1", subTasks: ["完成 3 個探險"], m: 3 },
-            { stage: "4-2", subTasks: ["種 2000 朵白色天竺葵"], m: 4 },
-            { stage: "4-3", subTasks: ["種 2000 朵黃色天竺葵", "種 1000 朵藍色鼠尾草"], m: 4 },
-            { stage: "4-4", subTasks: ["種 2000 朵藍色天竺葵", "種 2500 朵鼠尾草"], m: 5 }
-        ];
+const CONFIG = {
+    YEAR: null,
+    MONTH: null
+};
 
-        function getExtraMushrooms() {
-            return JSON.parse(localStorage.getItem('pikmin_extra_mushrooms')) || {};
-        }
+// ==================================================
+// 🍄 ② 任務設定：未來主要只需要修改這裡
+// ==================================================
 
-        function setExtraMushroom(day, count) {
-            const extra = getExtraMushrooms();
-            extra[day] = parseInt(count) || 0;
-            localStorage.setItem('pikmin_extra_mushrooms', JSON.stringify(extra));
-            render();
-        }
+const baseStages = [
+    { stage: "1-1", subTasks: ["走 1000 步"], m: 0 },
+    { stage: "1-2", subTasks: ["培育 2 隻皮克敏"], m: 0 },
+    { stage: "1-3", subTasks: ["完成 2 個探險"], m: 0 },
+    { stage: "1-4", subTasks: ["種 1000 朵花"], m: 2 },
 
-        // 計算固定全月標準排程
-        function calculateStaticSchedule() {
-            const extraData = getExtraMushrooms();
-            let schedule = [];
-            let currentStageIdx = 0;
-            let currentMushroomsNeeded = baseStages[0].m;
-            let round = 1;
+    { stage: "2-1", subTasks: ["走 2000 步"], m: 0 },
+    { stage: "2-2", subTasks: ["種 1000 朵花"], m: 2 },
+    { stage: "2-3", subTasks: ["培育 3 隻皮克敏"], m: 3 },
+    { stage: "2-4", subTasks: ["種 500 朵天竺葵"], m: 4 },
 
-            for (let day = 1; day <= 30; day++) {
-                let extra = extraData[day] || 0;
-                let mushroomsLeft = 3 + extra;
-                let dayTasks = [];
+    { stage: "3-1", subTasks: ["走 2000 步", "完成 2 個探險"], m: 0 },
+    { stage: "3-2", subTasks: ["種 1500 朵白色鼠尾草"], m: 3 },
+    { stage: "3-3", subTasks: ["種 1500 朵紅色鼠尾草"], m: 4 },
+    { stage: "3-4", subTasks: ["種 1500 朵黃色鼠尾草", "種 2000 朵紅色天竺葵"], m: 5 },
 
-                while (mushroomsLeft >= 0 && currentStageIdx < baseStages.length) {
-                    let stageData = baseStages[currentStageIdx];
-                    let req = currentMushroomsNeeded;
+    { stage: "4-1", subTasks: ["完成 3 個探險"], m: 3 },
+    { stage: "4-2", subTasks: ["種 2000 朵白色天竺葵"], m: 4 },
+    { stage: "4-3", subTasks: ["種 2000 朵黃色天竺葵", "種 1000 朵藍色鼠尾草"], m: 4 },
+    { stage: "4-4", subTasks: ["種 2000 朵藍色天竺葵", "種 2500 朵鼠尾草"], m: 5 }
+];
 
-                    if (req === 0) {
-                        dayTasks.push({ 
-                            round: round, 
-                            stage: stageData.stage, 
-                            subTasks: stageData.subTasks, 
-                            mCount: 0,
-                            mTotal: stageData.m
-                        });
-                        currentStageIdx++;
-                        if (currentStageIdx < baseStages.length) {
-                            currentMushroomsNeeded = baseStages[currentStageIdx].m;
-                        }
-                    } else if (mushroomsLeft >= req) {
-                        dayTasks.push({ 
-                            round: round, 
-                            stage: stageData.stage, 
-                            subTasks: stageData.subTasks, 
-                            mCount: req,
-                            mTotal: stageData.m
-                        });
-                        mushroomsLeft -= req;
-                        currentStageIdx++;
-                        if (currentStageIdx < baseStages.length) {
-                            currentMushroomsNeeded = baseStages[currentStageIdx].m;
-                        } else {
-                            currentStageIdx = 0;
-                            currentMushroomsNeeded = baseStages[0].m;
-                            round++;
-                        }
-                    } else {
-                        dayTasks.push({ 
-                            round: round, 
-                            stage: stageData.stage, 
-                            subTasks: stageData.subTasks, 
-                            mCount: mushroomsLeft,
-                            mTotal: stageData.m
-                        });
-                        currentMushroomsNeeded -= mushroomsLeft;
-                        mushroomsLeft = 0;
-                        break;
-                    }
-                }
+// ==================================================
+// 📅 ③ 自動日期辨識
+// ==================================================
 
-                schedule.push({
-                    day: day,
-                    date: `11 月 ${day} 日`,
-                    tasks: dayTasks,
-                    extraMushrooms: extra
+function getCalendarInfo() {
+    const now = new Date();
+
+    const year = CONFIG.YEAR ?? now.getFullYear();
+    const month = CONFIG.MONTH ?? (now.getMonth() + 1);
+
+    if (!Number.isInteger(year) ||
+        !Number.isInteger(month) ||
+        month < 1 || month > 12) {
+        throw new Error("請檢查 CONFIG 的年份及月份設定");
+    }
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+
+    return {
+        year,
+        month,
+        daysInMonth,
+        today: new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    };
+}
+
+function getDateStatus(day) {
+    const info = getCalendarInfo();
+    const date = new Date(info.year, info.month - 1, day);
+
+    const today = info.today;
+    const isToday = date.getTime() === today.getTime();
+    const isPast = date.getTime() < today.getTime();
+
+    return { isToday, isPast };
+}
+
+// ==================================================
+// 💾 ④ 資料儲存
+// ==================================================
+
+function getStorage(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || {};
+    } catch (error) {
+        return {};
+    }
+}
+
+function getExtraMushrooms() {
+    return getStorage("pikmin_extra_mushrooms");
+}
+
+function getExtraForDay(day) {
+    const info = getCalendarInfo();
+    const dateKey = `${info.year}-${String(info.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const extra = getExtraMushrooms();
+
+    // 新格式使用完整日期；舊資料則沿用原本的日數紀錄
+    return extra[dateKey] ?? extra[day] ?? 0;
+}
+
+function setExtraMushroom(day, count) {
+    const info = getCalendarInfo();
+    const dateKey = `${info.year}-${String(info.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+    const extra = getExtraMushrooms();
+    extra[dateKey] = Math.max(0, parseInt(count) || 0);
+
+    localStorage.setItem(
+        "pikmin_extra_mushrooms",
+        JSON.stringify(extra)
+    );
+
+    render();
+}
+
+// ==================================================
+// 🍄 ⑤ 計算全月固定排程
+// ==================================================
+
+function calculateStaticSchedule() {
+    const info = getCalendarInfo();
+
+    let schedule = [];
+    let currentStageIdx = 0;
+    let currentMushroomsNeeded = baseStages[0].m;
+    let round = 1;
+
+    for (let day = 1; day <= info.daysInMonth; day++) {
+
+        let extra = getExtraForDay(day);
+        let mushroomsLeft = 3 + extra;
+        let dayTasks = [];
+
+        while (
+            mushroomsLeft >= 0 &&
+            currentStageIdx < baseStages.length
+        ) {
+            let stageData = baseStages[currentStageIdx];
+            let req = currentMushroomsNeeded;
+
+            if (req === 0) {
+                dayTasks.push({
+                    round,
+                    stage: stageData.stage,
+                    subTasks: stageData.subTasks,
+                    mCount: 0,
+                    mTotal: stageData.m
                 });
+
+                currentStageIdx++;
+
+                if (currentStageIdx < baseStages.length) {
+                    currentMushroomsNeeded =
+                        baseStages[currentStageIdx].m;
+                }
+
+            } else if (mushroomsLeft >= req) {
+
+                dayTasks.push({
+                    round,
+                    stage: stageData.stage,
+                    subTasks: stageData.subTasks,
+                    mCount: req,
+                    mTotal: stageData.m
+                });
+
+                mushroomsLeft -= req;
+                currentStageIdx++;
+
+                if (currentStageIdx < baseStages.length) {
+                    currentMushroomsNeeded =
+                        baseStages[currentStageIdx].m;
+                } else {
+                    currentStageIdx = 0;
+                    currentMushroomsNeeded = baseStages[0].m;
+                    round++;
+                }
+
+            } else {
+
+                dayTasks.push({
+                    round,
+                    stage: stageData.stage,
+                    subTasks: stageData.subTasks,
+                    mCount: mushroomsLeft,
+                    mTotal: stageData.m
+                });
+
+                currentMushroomsNeeded -= mushroomsLeft;
+                mushroomsLeft = 0;
+                break;
             }
-            return schedule;
         }
 
-        function render() {
-            const schedule = calculateStaticSchedule();
-            const container = document.getElementById('calendar');
-            container.innerHTML = '';
-            
-            const savedCheckState = JSON.parse(localStorage.getItem('pikmin_check_state')) || {};
-            const savedShroomState = JSON.parse(localStorage.getItem('pikmin_shroom_state')) || {};
+        schedule.push({
+            day,
+            tasks: dayTasks,
+            extraMushrooms: extra
+        });
+    }
 
-            const todayDate = new Date();
-            const currentMonth = todayDate.getMonth() + 1;
-            const currentDay = todayDate.getDate();
+    return schedule;
+}
 
-            schedule.forEach((dayData) => {
-                const card = document.createElement('div');
-                card.className = 'day-card';
-                card.id = `day-card-${dayData.day}`;
+// ==================================================
+// 🖥️ ⑥ 畫面顯示
+// ==================================================
 
-                const isToday = (currentMonth === 9 && dayData.day === currentDay);
-                const isPast = (currentMonth === 9 && dayData.day < currentDay);
+function render() {
+    const info = getCalendarInfo();
+    const schedule = calculateStaticSchedule();
 
-                if (isToday) {
-                    card.classList.add('is-today');
-                } else if (isPast) {
-                    card.classList.add('past-day');
-                }
+    const container = document.getElementById("calendar");
+    container.innerHTML = "";
 
-                let isDayFullyCompleted = true;
+    document.getElementById("subtitle").textContent =
+        `${info.year} 年 ${info.month} 月任務預覽 & 自動追蹤今日進度`;
 
-                let tasksHTML = dayData.tasks.map((t) => {
-                    const stageKey = `r${t.round}_s${t.stage}`;
+    const savedCheckState = getStorage("pikmin_check_state");
+    const savedShroomState = getStorage("pikmin_shroom_state");
 
-                    let subTasksHTML = t.subTasks.map((sub, subIdx) => {
-                        const key = `${stageKey}_sub${subIdx}`;
-                        const isChecked = savedCheckState[key] ? 'checked' : '';
-                        const completedClass = savedCheckState[key] ? 'completed' : '';
+    schedule.forEach(dayData => {
 
-                        if (!savedCheckState[key]) isDayFullyCompleted = false;
+        const card = document.createElement("div");
+        card.className = "day-card";
+        card.id = `day-card-${dayData.day}`;
 
-                        return `
-                            <div class="sub-task ${completedClass}">
-                                <input type="checkbox" id="${key}" ${isChecked} onchange="toggleCheck('${key}')">
-                                <label for="${key}">${sub}</label>
-                            </div>
-                        `;
-                    }).join('');
+        const { isToday, isPast } = getDateStatus(dayData.day);
 
-                    let shroomsHTML = '';
-                    if (t.mCount > 0) {
-                        const mCheckKey = `${stageKey}_mCheck_d${dayData.day}`;
+        if (isToday) {
+            card.classList.add("is-today");
+        } else if (isPast) {
+            card.classList.add("past-day");
+        }
 
-                        let doneCount = 0;
-                        let icons = '';
-                        for (let i = 0; i < t.mCount; i++) {
-                            const shroomKey = `${stageKey}_d${dayData.day}_m${i}`;
-                            const isDone = savedShroomState[shroomKey];
-                            if (isDone) doneCount++;
-                            const doneClass = isDone ? 'done' : '';
-                            icons += `<span class="shroom-btn ${doneClass}" onclick="toggleShroom('${shroomKey}', '${mCheckKey}', ${t.mCount})" title="點擊擊破">🍄</span>`;
-                        }
+        let isDayFullyCompleted = true;
 
-                        const isAutoCheck = (doneCount === t.mCount && t.mCount > 0);
-                        const isChecked = (savedCheckState[mCheckKey] || isAutoCheck) ? 'checked' : '';
-                        const mCompletedClass = isChecked ? 'completed' : '';
+        let tasksHTML = dayData.tasks.map(t => {
 
-                        if (!isChecked) isDayFullyCompleted = false;
+            const stageKey = `r${t.round}_s${t.stage}`;
 
-                        shroomsHTML = `
-                            <div class="sub-task ${mCompletedClass}">
-                                <input type="checkbox" id="${mCheckKey}" ${isChecked} onchange="toggleCheck('${mCheckKey}')">
-                                <label for="${mCheckKey}">摧毀蘑菇 (共 ${t.mTotal} 顆，今日目標 ${t.mCount} 顆):</label>
-                                <span class="mushroom-icons">${icons}</span>
-                            </div>
-                        `;
-                    }
+            let subTasksHTML = t.subTasks.map((sub, subIdx) => {
 
-                    return `
-                        <div class="task-group">
-                            <span class="stage-badge">[第 ${t.round} 輪 Stage ${t.stage}]</span>
-                            ${subTasksHTML}
-                            ${shroomsHTML}
-                        </div>
-                    `;
-                }).join('');
+                const key = `${stageKey}_sub${subIdx}`;
+                const checked = !!savedCheckState[key];
+                const completedClass = checked ? "completed" : "";
 
-                let statusBadge = '';
-                if (dayData.day < currentDay) {
-                    if (isDayFullyCompleted && dayData.tasks.length > 0) {
-                        statusBadge = `<span class="status-badge done-all">✔️ 已完成</span>`;
-                    } else if (dayData.tasks.length > 0) {
-                        statusBadge = `<span class="status-badge deferred">➡️ 任務未如期完成</span>`;
-                    }
-                }
+                if (!checked) isDayFullyCompleted = false;
 
-                card.innerHTML = `
-                    <div class="day-header">
-                        <span class="day-title">
-                            📅 ${dayData.date} 
-                            ${isToday ? '<span class="today-badge">🌟 今天</span>' : ''}
-                            ${statusBadge}
-                        </span>
-                        <div class="mushroom-control">
-                            <span>🍄 額外:</span>
-                            <input type="number" min="0" value="${dayData.extraMushrooms}" 
-                                   onchange="setExtraMushroom(${dayData.day}, this.value)"> 顆
-                        </div>
-                    </div>
-                    <div class="task-list">
-                        ${tasksHTML || '<div>本日休息 / 繼續下一輪</div>'}
+                return `
+                    <div class="sub-task ${completedClass}">
+                        <input type="checkbox"
+                            id="${key}"
+                            ${checked ? "checked" : ""}
+                            onchange="toggleCheck('${key}')">
+                        <label for="${key}">${sub}</label>
                     </div>
                 `;
-                container.appendChild(card);
-            });
-        }
+            }).join("");
 
-        function toggleCheck(key) {
-            const savedCheckState = JSON.parse(localStorage.getItem('pikmin_check_state')) || {};
-            savedCheckState[key] = !savedCheckState[key];
-            localStorage.setItem('pikmin_check_state', JSON.stringify(savedCheckState));
-            render();
-        }
+            let shroomsHTML = "";
 
-        function toggleShroom(shroomKey, mCheckKey, totalCount) {
-            const savedShroomState = JSON.parse(localStorage.getItem('pikmin_shroom_state')) || {};
-            savedShroomState[shroomKey] = !savedShroomState[shroomKey];
-            localStorage.setItem('pikmin_shroom_state', JSON.stringify(savedShroomState));
+            if (t.mCount > 0) {
 
-            let doneCount = 0;
-            const prefix = shroomKey.substring(0, shroomKey.lastIndexOf('_m'));
-            for (let i = 0; i < totalCount; i++) {
-                if (savedShroomState[`${prefix}_m${i}`]) {
-                    doneCount++;
+                const mCheckKey =
+                    `${stageKey}_mCheck_d${dayData.day}`;
+
+                let doneCount = 0;
+                let icons = "";
+
+                for (let i = 0; i < t.mCount; i++) {
+
+                    const shroomKey =
+                        `${stageKey}_d${dayData.day}_m${i}`;
+
+                    const isDone = !!savedShroomState[shroomKey];
+
+                    if (isDone) doneCount++;
+
+                    icons += `
+                        <span class="shroom-btn ${isDone ? "done" : ""}"
+                            onclick="toggleShroom('${shroomKey}', '${mCheckKey}', ${t.mCount})"
+                            title="點擊擊破">🍄</span>
+                    `;
                 }
+
+                const isAutoCheck = doneCount === t.mCount;
+                const isChecked =
+                    !!savedCheckState[mCheckKey] || isAutoCheck;
+
+                if (!isChecked) isDayFullyCompleted = false;
+
+                shroomsHTML = `
+                    <div class="sub-task ${isChecked ? "completed" : ""}">
+                        <input type="checkbox"
+                            id="${mCheckKey}"
+                            ${isChecked ? "checked" : ""}
+                            onchange="toggleCheck('${mCheckKey}')">
+
+                        <label for="${mCheckKey}">
+                            摧毀蘑菇 (共 ${t.mTotal} 顆，今日目標 ${t.mCount} 顆):
+                        </label>
+
+                        <span class="mushroom-icons">${icons}</span>
+                    </div>
+                `;
             }
 
-            const savedCheckState = JSON.parse(localStorage.getItem('pikmin_check_state')) || {};
-            if (doneCount === totalCount) {
-                savedCheckState[mCheckKey] = true;
+            return `
+                <div class="task-group">
+                    <span class="stage-badge">
+                        [第 ${t.round} 輪 Stage ${t.stage}]
+                    </span>
+                    ${subTasksHTML}
+                    ${shroomsHTML}
+                </div>
+            `;
+
+        }).join("");
+
+        let statusBadge = "";
+
+        if (isPast && dayData.tasks.length > 0) {
+            if (isDayFullyCompleted) {
+                statusBadge =
+                    `<span class="status-badge done-all">✔️ 已完成</span>`;
             } else {
-                savedCheckState[mCheckKey] = false;
-            }
-            localStorage.setItem('pikmin_check_state', JSON.stringify(savedCheckState));
-
-            render();
-        }
-
-        function scrollToToday() {
-            const todayDate = new Date();
-            const currentDay = todayDate.getDate();
-            const todayElement = document.getElementById(`day-card-${currentDay}`);
-            if (todayElement) {
-                todayElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                statusBadge =
+                    `<span class="status-badge deferred">➡️ 任務未如期完成</span>`;
             }
         }
 
-        function resetAllData() {
-            if (confirm("確定要重置所有完成紀錄與額外蘑菇設定嗎？")) {
-                localStorage.removeItem('pikmin_check_state');
-                localStorage.removeItem('pikmin_shroom_state');
-                localStorage.removeItem('pikmin_extra_mushrooms');
-                render();
-            }
+        const dateLabel =
+            `${info.year} 年 ${info.month} 月 ${dayData.day} 日`;
+
+        card.innerHTML = `
+            <div class="day-header">
+
+                <span class="day-title">
+                    📅 ${dateLabel}
+                    ${isToday ? '<span class="today-badge">🌟 今天</span>' : ""}
+                    ${statusBadge}
+                </span>
+
+                <div class="mushroom-control">
+                    <span>🍄 額外:</span>
+                    <input type="number"
+                        min="0"
+                        value="${dayData.extraMushrooms}"
+                        onchange="setExtraMushroom(${dayData.day}, this.value)">
+                    顆
+                </div>
+
+            </div>
+
+            <div class="task-list">
+                ${tasksHTML || "<div>本日休息 / 繼續下一輪</div>"}
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+// ==================================================
+// ☑️ ⑦ 任務勾選
+// ==================================================
+
+function toggleCheck(key) {
+    const savedCheckState = getStorage("pikmin_check_state");
+
+    savedCheckState[key] = !savedCheckState[key];
+
+    localStorage.setItem(
+        "pikmin_check_state",
+        JSON.stringify(savedCheckState)
+    );
+
+    render();
+}
+
+// ==================================================
+// 🍄 ⑧ 蘑菇擊破紀錄
+// ==================================================
+
+function toggleShroom(shroomKey, mCheckKey, totalCount) {
+
+    const savedShroomState = getStorage("pikmin_shroom_state");
+
+    savedShroomState[shroomKey] =
+        !savedShroomState[shroomKey];
+
+    localStorage.setItem(
+        "pikmin_shroom_state",
+        JSON.stringify(savedShroomState)
+    );
+
+    let doneCount = 0;
+
+    const prefix =
+        shroomKey.substring(0, shroomKey.lastIndexOf("_m"));
+
+    for (let i = 0; i < totalCount; i++) {
+        if (savedShroomState[`${prefix}_m${i}`]) {
+            doneCount++;
         }
+    }
+
+    const savedCheckState = getStorage("pikmin_check_state");
+
+    savedCheckState[mCheckKey] =
+        doneCount === totalCount;
+
+    localStorage.setItem(
+        "pikmin_check_state",
+        JSON.stringify(savedCheckState)
+    );
+
+    render();
+}
+
+// ==================================================
+// 📍 ⑨ 跳至今天
+// ==================================================
+
+function scrollToToday() {
+
+    const info = getCalendarInfo();
+    const today = new Date();
+
+    if (
+        today.getFullYear() !== info.year ||
+        today.getMonth() + 1 !== info.month
+    ) {
+        alert("目前顯示的月份不是今天所在的月份喔！");
+        return;
+    }
+
+    const todayElement =
+        document.getElementById(`day-card-${today.getDate()}`);
+
+    if (todayElement) {
+        todayElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
+
+// ==================================================
+// 🔄 ⑩ 一鍵重置
+// ==================================================
+
+function resetAllData() {
+
+    if (confirm("確定要重置所有完成紀錄與額外蘑菇設定嗎？")) {
+
+        localStorage.removeItem("pikmin_check_state");
+        localStorage.removeItem("pikmin_shroom_state");
+        localStorage.removeItem("pikmin_extra_mushrooms");
 
         render();
-    </script>
+    }
+}
+
+// ==================================================
+// 🚀 啟動
+// ==================================================
+
+render();
+
+</script>
 </body>
 </html>
